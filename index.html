@@ -19414,7 +19414,7 @@ function claim(o,id){var J=W.JCW,s=J&&J.slots&&J.slots[id],m;if(!s||!o.tex||!J.c
  m=J.core.get('slot.'+id);
  if(!m){var c=D.createElement('canvas');c.width=c.height=2;try{J.setSlot(id,c)}catch(e){}m=J.core.get('slot.'+id)}
  if(!m||!m.material)return;
- if(m.material.map!==o.tex){m.material.map=o.tex;m.material.toneMapped=false;m.material.needsUpdate=true;
+ if(m.material.map!==o.tex||m.material.fog){m.material.map=o.tex;m.material.color.set(0xffffff);m.material.fog=false;m.material.toneMapped=false;m.material.needsUpdate=true;
   var f=fit(o,s.w,s.h);m.scale.set(f.sx,f.sy,1)}
  if(!m.visible)m.visible=true}
 function apply(o){if(!on||!o.ids||o.cin||o.hall)return;o.ids.forEach(function(id){claim(o,id)})}
@@ -19425,7 +19425,7 @@ function hall(mat,m){var h=CFG&&CFG.hall,c=CFG&&CFG.cinema,o,J=W.JCW,hm,TH=W.THR
  o=(h&&h.st===2&&h.tex)?h:(m?c:null);
  if(!o||!o.tex||o.vw<1)return false;
  hm=J.core.get('hall.screen');if(!hm)return false;
- if(mat.map!==o.tex){mat.map=o.tex;mat.color.set(0xffffff);mat.toneMapped=false;mat.needsUpdate=true}
+ if(mat.map!==o.tex){mat.map=o.tex;mat.color.set(0xffffff);mat.fog=false;mat.toneMapped=false;mat.needsUpdate=true}
  f=fit(o,14,9.8);
  if(hm.scale.x!==f.sx||hm.scale.y!==f.sy)hm.scale.set(f.sx,f.sy,1);
  if(!bk){bk=J.core.add('jv.hallbk',new TH.Mesh(new TH.PlaneGeometry(14,9.8),new TH.MeshBasicMaterial({color:0x000000,fog:false})))}
@@ -19453,15 +19453,12 @@ function tick(){
   if(o.hall){hm=J.core.get('hall.screen');if(hallOn&&hm){var dx=hm.position.x-P.x,dy=hm.position.y-P.y,dz=hm.position.z-P.z;o.d=Math.sqrt(dx*dx+dy*dy+dz*dz)}}
   else{
    if(!o.ids||!o.ids.length)o.ids=slotIds(o);
-   if(!hallOn)o.ids.forEach(function(id){var s=J.slots[id],ex=s.x-P.x,ey=s.y-P.y,ez=s.z-P.z,d=Math.sqrt(ex*ex+ey*ey+ez*ez),nx=Math.sin(s.ry),nz=Math.cos(s.ry);
-    if(d>RNG||nx*(P.x-s.x)+nz*(P.z-s.z)<=0)return;
-    if(d>Math.max(s.w,s.h)&&(vec.x*ex+vec.y*ey+vec.z*ez)/d<.4)return;
-    if(d<o.d)o.d=d})}
+   if(!hallOn)o.ids.forEach(function(id){var s=J.slots[id],ex=s.x-P.x,ey=s.y-P.y,ez=s.z-P.z,d=Math.sqrt(ex*ex+ey*ey+ez*ez);if(d<o.d)o.d=d})}
   if(o.d<1e8)list.push(o)}
  list.sort(function(a,b){return a.d-b.d});
  list.forEach(function(q,i){q.rank=i});
  for(k in CFG){o=CFG[k];if(o.cin)continue;
-  if(o.d<1e8&&o.rank<MAXP){o.at=t;ensure(o);if(o.st===2){if(o.hall)o.act=true;else apply(o)}
+  if(o.d<1e8&&(!o.hall||o.rank<MAXP)){o.at=t;ensure(o);if(o.st===2){if(o.hall)o.act=true;else apply(o)}
    if(o.sound&&audioOk()&&(!aud||o.d<aud.d))aud=o}
   else{o.act=false;if(o.el&&!o.el.paused)o.el.pause();
    if(o.el&&o.st!==0&&t-o.at>IDLE)rel(o)}
